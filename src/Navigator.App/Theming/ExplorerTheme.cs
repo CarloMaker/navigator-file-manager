@@ -14,9 +14,12 @@ public static class ExplorerTheme
 {
     private static readonly Dictionary<string, Color> Light = new()
     {
-        ["Nav.TitleBar"] = C("#F3F3F3"),           // barra delle schede (Mica chiaro)
+        ["Nav.TitleBar"] = C("#F3F3F3"),           // sfondo della finestra (Mica chiaro)
+        ["Nav.TabStrip"] = C("#E3E3E3"),           // barra delle schede: più scura, per staccare la scheda attiva
         ["Nav.TabActive"] = C("#F9F9F9"),          // scheda attiva = barra indirizzi
-        ["Nav.TabHover"] = C("#EAEAEA"),
+        ["Nav.TabActiveBorder"] = C("#D0D0D0"),
+        ["Nav.TabHover"] = C("#EDEDED"),
+        ["Nav.TabInactiveText"] = C("#5F5F5F"),
         ["Nav.Toolbar"] = C("#F9F9F9"),            // barra indirizzi e barra dei comandi
         ["Nav.Content"] = C("#FFFFFF"),            // lista file
         ["Nav.NavPane"] = C("#FFFFFF"),            // riquadro di spostamento
@@ -45,8 +48,11 @@ public static class ExplorerTheme
     private static readonly Dictionary<string, Color> Dark = new()
     {
         ["Nav.TitleBar"] = C("#202020"),
+        ["Nav.TabStrip"] = C("#141414"),
         ["Nav.TabActive"] = C("#2C2C2C"),
-        ["Nav.TabHover"] = C("#2A2A2A"),
+        ["Nav.TabActiveBorder"] = C("#454545"),
+        ["Nav.TabHover"] = C("#242424"),
+        ["Nav.TabInactiveText"] = C("#B0B0B0"),
         ["Nav.Toolbar"] = C("#2C2C2C"),
         ["Nav.Content"] = C("#191919"),
         ["Nav.NavPane"] = C("#191919"),

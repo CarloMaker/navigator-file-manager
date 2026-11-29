@@ -208,6 +208,8 @@ Save the changes?</value></data>
   <data name="Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="StrictFilter" xml:space="preserve"><value>Strict filter (the whole name must match)</value></data>
   <data name="SyncFolderTree" xml:space="preserve"><value>Show the open folder in the tree</value></data>
+  <data name="SyncTreeOffTip" xml:space="preserve"><value>Sync off: the tree doesn't follow the folder open in the list. Click to turn it on</value></data>
+  <data name="SyncTreeOnTip" xml:space="preserve"><value>Sync on: the tree follows the folder open in the list. Click to turn it off</value></data>
   <data name="ThisPC" xml:space="preserve"><value>This PC</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>An error occurred:
 

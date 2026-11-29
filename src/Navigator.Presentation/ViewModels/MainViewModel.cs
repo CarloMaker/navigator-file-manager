@@ -441,11 +441,21 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>true mentre l'albero viene aperto dal codice: la vista non deve navigare.</summary>
     public bool IsSyncingTree { get; private set; }
 
-    /// <summary>Apre l'albero delle cartelle fino alla cartella della scheda attiva e la seleziona.</summary>
+    /// <summary>
+    /// Apre l'albero delle cartelle fino alla cartella della scheda attiva e la seleziona.
+    /// Con la sincronizzazione disattivata l'albero resta dov'è, ma perde la selezione se la cartella
+    /// aperta non è più quella selezionata: così un clic sulla stessa cartella dell'albero la riapre.
+    /// </summary>
     public void SyncTree()
     {
         var path = SelectedTab?.CurrentPath;
-        if (!SyncFolderTree || string.IsNullOrEmpty(path) || SelectedTab?.IsSearchResults == true)
+        if (!SyncFolderTree)
+        {
+            ClearStaleTreeSelection(path);
+            return;
+        }
+
+        if (string.IsNullOrEmpty(path) || SelectedTab?.IsSearchResults == true)
         {
             return;
         }
@@ -459,7 +469,7 @@ public sealed partial class MainViewModel : ObservableObject
                 IsSyncingTree = true;
                 try
                 {
-                    thisPc.IsSelected = true;
+                    SelectOnly(thisPc);
                 }
                 finally
                 {
@@ -493,7 +503,60 @@ public sealed partial class MainViewModel : ObservableObject
                 node = child;
             }
 
-            node.IsSelected = true;
+            SelectOnly(node);
+        }
+        finally
+        {
+            IsSyncingTree = false;
+        }
+    }
+
+    /// <summary>Seleziona il nodo togliendo la selezione al precedente, anche se non ha (più) una riga a video.</summary>
+    private void SelectOnly(FolderNodeViewModel node)
+    {
+        var previous = SelectedTreeNode;
+        if (previous is not null && !ReferenceEquals(previous, node))
+        {
+            previous.IsSelected = false;
+        }
+
+        node.IsSelected = true;
+    }
+
+    /// <summary>Cartella selezionata nell'albero (cerca solo tra i nodi già caricati).</summary>
+    public FolderNodeViewModel? SelectedTreeNode => FindSelected(TreeRoots);
+
+    private static FolderNodeViewModel? FindSelected(IEnumerable<FolderNodeViewModel> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            if (node.IsSelected)
+            {
+                return node;
+            }
+
+            var child = FindSelected(node.Children);
+            if (child is not null)
+            {
+                return child;
+            }
+        }
+
+        return null;
+    }
+
+    private void ClearStaleTreeSelection(string? path)
+    {
+        var selected = SelectedTreeNode;
+        if (selected is null || (!string.IsNullOrEmpty(path) && PathHelper.AreSame(selected.FullPath, path)))
+        {
+            return;
+        }
+
+        IsSyncingTree = true;
+        try
+        {
+            selected.IsSelected = false;
         }
         finally
         {

@@ -288,23 +288,37 @@
                 <Setter Property="Margin" Value="12,0,0,0" />
             </Style>
 
-            <!-- Scheda nella barra del titolo -->
+            <!-- Scheda nella barra del titolo.
+                 La scheda attiva deve riconoscersi a colpo d'occhio: sfondo chiaro che si unisce alla barra
+                 indirizzi, linea del colore d'accento in alto, testo pieno e in grassetto. Le altre schede
+                 hanno testo e icona attenuati. -->
             <Style x:Key="Nav.TabItem" TargetType="ListBoxItem">
-                <Setter Property="Foreground" Value="{DynamicResource Nav.Text}" />
+                <Setter Property="Foreground" Value="{DynamicResource Nav.TabInactiveText}" />
                 <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ListBoxItem">
-                            <Border x:Name="Bd" Background="Transparent" CornerRadius="8,8,0,0"
-                                    Margin="0,8,2,0" Padding="12,0,6,0" MaxWidth="240" Height="32">
-                                <ContentPresenter VerticalAlignment="Center" />
-                            </Border>
+                            <Grid Margin="0,8,2,0" MaxWidth="240" Height="32">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="8,8,0,0"
+                                        BorderThickness="1,1,1,0" BorderBrush="Transparent" Padding="11,0,5,0">
+                                    <ContentPresenter x:Name="Content" VerticalAlignment="Center" Opacity="0.75" />
+                                </Border>
+                                <Border x:Name="Indicator" Height="3" Margin="10,0,10,0" VerticalAlignment="Top"
+                                        CornerRadius="0,0,2,2" Background="{DynamicResource Nav.Accent}"
+                                        Visibility="Collapsed" IsHitTestVisible="False" />
+                            </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.TabHover}" />
+                                    <Setter TargetName="Content" Property="Opacity" Value="1" />
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
                                     <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.TabActive}" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Nav.TabActiveBorder}" />
+                                    <Setter TargetName="Content" Property="Opacity" Value="1" />
+                                    <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Nav.Text}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>

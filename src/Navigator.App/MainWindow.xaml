@@ -155,6 +155,50 @@
             </Setter>
         </Style>
 
+        <!-- Interruttore "sincronizza l'albero con la lista", accanto alle unità -->
+        <Style x:Key="Nav.SyncToggle" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{DynamicResource Nav.TextSecondary}" />
+            <Setter Property="FontFamily" Value="{StaticResource Nav.IconFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="4,0,0,2" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Content" Value="&#xE895;" />
+            <Setter Property="ToolTip" Value="{x:Static loc:Strings.SyncTreeOffTip}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <!-- Barra diagonale quando la sincronizzazione è spenta -->
+                                <Line x:Name="Slash" X1="8" Y1="18" X2="20" Y2="4" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Nav.Accent}" />
+                                <Setter Property="ToolTip" Value="{x:Static loc:Strings.SyncTreeOnTip}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.ItemSelected}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Nav.ItemSelectedBorder}" />
+                                <Setter TargetName="Slash" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.ButtonHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.ButtonPressed}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="Nav.DriveTile" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="{DynamicResource Nav.Text}" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -247,7 +291,7 @@
             </Grid.RowDefinitions>
 
             <!-- ===================== Riga 0: schede e pulsanti della finestra ===================== -->
-            <DockPanel x:Name="TitleRow" Grid.Row="0" Background="{DynamicResource Nav.TitleBar}" LastChildFill="True">
+            <DockPanel x:Name="TitleRow" Grid.Row="0" Background="{DynamicResource Nav.TabStrip}" LastChildFill="True">
                 <StackPanel x:Name="CaptionButtons" DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button Style="{StaticResource Nav.CaptionButton}" Content="&#xE921;" ToolTip="{x:Static loc:Strings.Minimize}" Click="OnMinimizeClick" />
                     <Button x:Name="MaximizeButton" Style="{StaticResource Nav.CaptionButton}" Content="&#xE922;" ToolTip="{x:Static loc:Strings.Maximize}" Click="OnMaximizeClick" />
@@ -839,6 +883,9 @@
                 <!-- Barra delle unità, come in CubicExplorer: clic = apri, Ctrl+clic o clic centrale = nuova scheda, clic destro = menu di Windows -->
                 <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Nav.Divider}" BorderThickness="0,0,0,1" Margin="6,0,6,2" Padding="0,0,0,3"
                         Visibility="{Binding ShowDriveBar, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel>
+                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource Nav.SyncToggle}"
+                                  IsChecked="{Binding SyncFolderTree, Mode=TwoWay}" />
                     <ItemsControl ItemsSource="{Binding DriveButtons}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -857,11 +904,12 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    </DockPanel>
                 </Border>
                 <TreeView x:Name="FolderTree" ItemsSource="{Binding TreeRoots}" ctl:CompactRows.IsCompact="True"
                           Background="Transparent" BorderThickness="0" Padding="6,4,6,8"
                           Foreground="{DynamicResource Nav.Text}"
-                          SelectedItemChanged="OnTreeSelectionChanged"
+                          SelectedItemChanged="OnTreeSelectionChanged" TreeViewItem.Selected="OnTreeItemSelected"
                           PreviewMouseLeftButtonDown="OnTreeMouseDown" PreviewMouseMove="OnTreeMouseMove">
                     <TreeView.ItemContainerStyle>
                         <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">

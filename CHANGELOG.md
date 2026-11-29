@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4 — 2026-11-29
+
+- A sync button next to the drives in the Folders panel turns on and off the link between the list and the tree:
+  when it's on, the tree opens and selects the folder shown in the list, and now also scrolls to it. When it's
+  off the tree stays where it is (clicking a folder in the tree still opens it in the list). Same setting as
+  "Show the open folder in the tree" in the panel options.
+- The active tab stands out much more: darker tab bar, an accent-colored line on top of the active tab, bold title
+  and a thin border; the other tabs have dimmed text and icons until you hover them.
+
 ## 0.1.3 — 2026-11-25
 
 - Panels (Bookmarks, Folders, Sessions, Drop Stack) now always use compact rows (about 23 px), not only when

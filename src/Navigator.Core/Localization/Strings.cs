@@ -607,6 +607,12 @@ public static class Strings
     /// <summary>Mostra nell'albero la cartella aperta</summary>
     public static string SyncFolderTree => Get(nameof(SyncFolderTree));
 
+    /// <summary>Sincronizzazione disattivata: l'albero non segue la cartella aperta nella lista. Clic per attivarla</summary>
+    public static string SyncTreeOffTip => Get(nameof(SyncTreeOffTip));
+
+    /// <summary>Sincronizzazione attiva: l'albero segue la cartella aperta nella lista. Clic per disattivarla</summary>
+    public static string SyncTreeOnTip => Get(nameof(SyncTreeOnTip));
+
     /// <summary>Questo PC</summary>
     public static string ThisPC => Get(nameof(ThisPC));
 

@@ -208,6 +208,8 @@ Ihre Version trotzdem speichern?</value></data>
   <data name="Stop" xml:space="preserve"><value>Beenden</value></data>
   <data name="StrictFilter" xml:space="preserve"><value>Strenger Filter (der ganze Name muss passen)</value></data>
   <data name="SyncFolderTree" xml:space="preserve"><value>Geöffneten Ordner in der Struktur anzeigen</value></data>
+  <data name="SyncTreeOffTip" xml:space="preserve"><value>Synchronisierung aus: Die Struktur folgt nicht dem in der Liste geöffneten Ordner. Klicken zum Einschalten</value></data>
+  <data name="SyncTreeOnTip" xml:space="preserve"><value>Synchronisierung ein: Die Struktur folgt dem in der Liste geöffneten Ordner. Klicken zum Ausschalten</value></data>
   <data name="ThisPC" xml:space="preserve"><value>Dieser PC</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Ein Fehler ist aufgetreten:
 

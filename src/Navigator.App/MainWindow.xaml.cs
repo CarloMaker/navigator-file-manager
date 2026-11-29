@@ -1250,6 +1250,36 @@ public partial class MainWindow : Window, IQuickViewEditorHost
         }
     }
 
+    /// <summary>
+    /// La cartella selezionata nell'albero (anche dalla sincronizzazione con la lista) viene fatta scorrere
+    /// in vista: altrimenti, in un albero lungo, la selezione può finire fuori dallo schermo.
+    /// </summary>
+    private void OnTreeItemSelected(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is not TreeViewItem item)
+        {
+            return;
+        }
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (!item.IsSelected || !item.IsVisible)
+            {
+                return;
+            }
+
+            // Solo la riga della cartella, non le sottocartelle aperte sotto di lei.
+            if (item.Template?.FindName("PART_Header", item) is FrameworkElement header)
+            {
+                header.BringIntoView();
+            }
+            else
+            {
+                item.BringIntoView(new Rect(0, 0, Math.Min(item.ActualWidth, 200), Math.Min(item.ActualHeight, 28)));
+            }
+        });
+    }
+
     private void OnTreeSelectionChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
         // Selezione fatta dal codice per mostrare la cartella aperta: nessuna navigazione.
