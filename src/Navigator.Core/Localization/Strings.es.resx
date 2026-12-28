@@ -210,6 +210,8 @@
   <data name="SyncFolderTree" xml:space="preserve"><value>Mostrar la carpeta abierta en el árbol</value></data>
   <data name="SyncTreeOffTip" xml:space="preserve"><value>Sincronización desactivada: el árbol no sigue la carpeta abierta en la lista. Clic para activarla</value></data>
   <data name="SyncTreeOnTip" xml:space="preserve"><value>Sincronización activada: el árbol sigue la carpeta abierta en la lista. Clic para desactivarla</value></data>
+  <data name="Terminal" xml:space="preserve"><value>Terminal</value></data>
+  <data name="TerminalTip" xml:space="preserve"><value>Abrir un terminal en la carpeta actual</value></data>
   <data name="ThisPC" xml:space="preserve"><value>Este equipo</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Se produjo un error:
 

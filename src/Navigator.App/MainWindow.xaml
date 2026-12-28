@@ -202,7 +202,7 @@
         <Style x:Key="Nav.DriveTile" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="{DynamicResource Nav.Text}" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <EventSetter Event="MouseDoubleClick" Handler="OnDriveDoubleClick" />
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnDriveDoubleClick" />
             <EventSetter Event="MouseRightButtonUp" Handler="OnDriveRightClick" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -482,6 +482,12 @@
                                     <TextBlock Text="{x:Static loc:Strings.SaveSession}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
+                            <Button Style="{StaticResource Nav.CommandButton}" Command="{Binding OpenTerminalCommand}" ToolTip="{x:Static loc:Strings.TerminalTip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Nav.Glyph}" Text="&#xE756;" />
+                                    <TextBlock Text="{x:Static loc:Strings.Terminal}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                             <Rectangle Width="1" Height="24" Margin="6,0" VerticalAlignment="Center" Fill="{DynamicResource Nav.Divider}" />
 
                             <Button x:Name="ViewButton" Style="{StaticResource Nav.CommandButton}" Click="OnDropDownButtonClick" ToolTip="{x:Static loc:Strings.ViewOptionsTip}">
@@ -582,7 +588,6 @@
                               VirtualizingPanel.ScrollUnit="Pixel"
                               GridViewColumnHeader.Click="OnColumnHeaderClick"
                               SelectionChanged="OnFileSelectionChanged"
-                              MouseDoubleClick="OnFileDoubleClick"
                               PreviewKeyDown="OnFileListKeyDown"
                               MouseRightButtonUp="OnFileListRightClick"
                               IsTextSearchEnabled="True"
@@ -753,7 +758,7 @@
                               Background="Transparent" BorderThickness="0" Padding="6,4,6,8"
                               Foreground="{DynamicResource Nav.Text}"
                               SelectedItemChanged="OnBookmarkSelectionChanged"
-                              MouseDoubleClick="OnBookmarkDoubleClick" PreviewMouseDown="OnBookmarkMouseDown" PreviewMouseMove="OnBookmarkMouseMove"
+                              PreviewMouseDown="OnBookmarkMouseDown" PreviewMouseMove="OnBookmarkMouseMove"
                               MouseRightButtonUp="OnBookmarkRightClick"
                               DragOver="OnBookmarkDragOver" DragLeave="OnBookmarkDragLeave" Drop="OnBookmarkDrop">
                         <TreeView.InputBindings>
@@ -832,7 +837,7 @@
                 <Grid>
                     <ListBox Style="{StaticResource Nav.PaneList}"
                              ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession, Mode=TwoWay}"
-                             MouseDoubleClick="OnSessionDoubleClick">
+                             PreviewMouseLeftButtonDown="OnSessionDoubleClick">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>

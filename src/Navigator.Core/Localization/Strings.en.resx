@@ -210,6 +210,8 @@ Save the changes?</value></data>
   <data name="SyncFolderTree" xml:space="preserve"><value>Show the open folder in the tree</value></data>
   <data name="SyncTreeOffTip" xml:space="preserve"><value>Sync off: the tree doesn't follow the folder open in the list. Click to turn it on</value></data>
   <data name="SyncTreeOnTip" xml:space="preserve"><value>Sync on: the tree follows the folder open in the list. Click to turn it off</value></data>
+  <data name="Terminal" xml:space="preserve"><value>Terminal</value></data>
+  <data name="TerminalTip" xml:space="preserve"><value>Open a terminal in the current folder</value></data>
   <data name="ThisPC" xml:space="preserve"><value>This PC</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>An error occurred:
 

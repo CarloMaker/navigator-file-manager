@@ -48,6 +48,7 @@ Impostazioni, segnalibri e sessioni verranno salvati in `Data\` invece che in `%
 - **Filtri**: testo, caratteri jolly e caselle per estensione.
 - **Quick View**: anteprima di immagini, testo, audio e video; i file di testo si modificano al volo (Ctrl+S per salvare).
 - **Badge di stato Git** sulle icone (serve Git per Windows) e **dimensione delle cartelle** calcolata in background.
+- Pulsante **Terminale** che apre Terminale Windows (o PowerShell) nella cartella corrente.
 - **Ricerca** nella cartella corrente e nelle sottocartelle.
 - **Drop Stack**: raccogli file da più cartelle, poi copiali o spostali tutti insieme.
 - **Editor di testo** con evidenziazione della sintassi (F4).
@@ -60,6 +61,7 @@ Impostazioni, segnalibri e sessioni verranno salvati in `Data\` invece che in `%
 | Ctrl+T / Ctrl+W | Nuova scheda / chiudi scheda |
 | Ctrl+Tab / Ctrl+Maiusc+Tab | Scheda successiva / precedente |
 | Alt+← / Alt+→ / Alt+↑ / Backspace | Indietro / Avanti / Su |
+| Tasti laterali del mouse (4 / 5) | Indietro / Avanti |
 | Ctrl+L, Alt+D | Modifica l'indirizzo |
 | Ctrl+F, F3 | Cerca |
 | F5 | Aggiorna |

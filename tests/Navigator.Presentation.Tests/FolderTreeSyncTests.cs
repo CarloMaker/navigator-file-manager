@@ -4,9 +4,9 @@ namespace Navigator.Presentation.Tests;
 
 public class FolderTreeSyncTests
 {
-    private static MainViewModel Create() =>
+    private static MainViewModel Create(FakeFileSystem? files = null) =>
         new(
-            FakeFileSystem.Sample(),
+            files ?? FakeFileSystem.Sample(),
             new RecordingShell(),
             new NoFileOperations(),
             new NoClipboard(),
@@ -52,5 +52,41 @@ public class FolderTreeSyncTests
         vm.SyncFolderTree = true;
 
         Assert.Equal(@"C:\Data\Foto", vm.SelectedTreeNode?.FullPath);
+    }
+
+    [Fact]
+    public async Task A_selection_reported_late_by_the_view_is_not_taken_for_a_click()
+    {
+        var vm = Create();
+        await vm.InitializeAsync([@"C:\Data"]);
+        await vm.NavigateAsync(@"C:\Data\Foto");
+        var node = vm.SelectedTreeNode;
+
+        Assert.False(vm.IsSyncingTree);
+        Assert.True(vm.IsTreeSelectionFromSync(node));
+        Assert.False(vm.IsTreeSelectionFromSync(node)); // la seconda volta è un clic
+    }
+
+    [Fact]
+    public async Task A_click_on_another_folder_of_the_tree_navigates()
+    {
+        var vm = Create();
+        await vm.InitializeAsync([@"C:\Data"]);
+
+        Assert.False(vm.IsTreeSelectionFromSync(vm.TreeRoots[0]));
+        Assert.False(vm.IsTreeSelectionFromSync(null));
+    }
+
+    [Fact]
+    public async Task A_folder_created_after_the_branch_was_loaded_is_added_to_the_tree()
+    {
+        var files = FakeFileSystem.Sample();
+        var vm = Create(files);
+        await vm.InitializeAsync([@"C:\Data\Foto"]);
+
+        files.AddFolder(@"C:\Data", @"C:\Data\Archivio");
+        await vm.NavigateAsync(@"C:\Data\Archivio");
+
+        Assert.Equal(@"C:\Data\Archivio", vm.SelectedTreeNode?.FullPath);
     }
 }

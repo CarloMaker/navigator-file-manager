@@ -210,6 +210,8 @@ Salvare le modifiche?</value></data>
   <data name="SyncFolderTree" xml:space="preserve"><value>Mostra nell'albero la cartella aperta</value></data>
   <data name="SyncTreeOffTip" xml:space="preserve"><value>Sincronizzazione disattivata: l'albero non segue la cartella aperta nella lista. Clic per attivarla</value></data>
   <data name="SyncTreeOnTip" xml:space="preserve"><value>Sincronizzazione attiva: l'albero segue la cartella aperta nella lista. Clic per disattivarla</value></data>
+  <data name="Terminal" xml:space="preserve"><value>Terminale</value></data>
+  <data name="TerminalTip" xml:space="preserve"><value>Apri un terminale nella cartella corrente</value></data>
   <data name="ThisPC" xml:space="preserve"><value>Questo PC</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Si è verificato un errore:
 

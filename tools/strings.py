@@ -83,6 +83,8 @@ S = {
 "BookmarkFolderTip": ("Aggiungi la cartella ai segnalibri (Ctrl+D)", "Bookmark this folder (Ctrl+D)", "Ordner zu Lesezeichen hinzufügen (Strg+D)", "Ajouter le dossier aux signets (Ctrl+D)", "Añadir la carpeta a marcadores (Ctrl+D)"),
 "SaveSession": ("Salva sessione", "Save session", "Sitzung speichern", "Enregistrer la session", "Guardar sesión"),
 "SaveSessionTip": ("Salva le schede aperte come sessione (Ctrl+Maiusc+S)", "Save the open tabs as a session (Ctrl+Shift+S)", "Geöffnete Registerkarten als Sitzung speichern (Strg+Umschalt+S)", "Enregistrer les onglets ouverts comme session (Ctrl+Maj+S)", "Guardar las pestañas abiertas como sesión (Ctrl+Mayús+S)"),
+"Terminal": ("Terminale", "Terminal", "Terminal", "Terminal", "Terminal"),
+"TerminalTip": ("Apri un terminale nella cartella corrente", "Open a terminal in the current folder", "Terminal im aktuellen Ordner öffnen", "Ouvrir un terminal dans le dossier actif", "Abrir un terminal en la carpeta actual"),
 "View": ("Visualizza", "View", "Ansicht", "Affichage", "Vista"),
 "ViewOptionsTip": ("Opzioni di visualizzazione", "View options", "Ansichtsoptionen", "Options d'affichage", "Opciones de vista"),
 "ViewDetails": ("Dettagli", "Details", "Details", "Détails", "Detalles"),

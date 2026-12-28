@@ -36,6 +36,7 @@ public partial class MainWindow : Window, IQuickViewEditorHost
     private Point _dragStart;
     private bool _dragCandidate;
     private ListViewItem? _pendingSelect;
+    private string? _firstClickPath;
 
     // Trascinamento delle schede e del Drop Stack
     private Point _tabDragStart;
@@ -175,6 +176,7 @@ public partial class MainWindow : Window, IQuickViewEditorHost
         var handle = new WindowInteropHelper(this).Handle;
         HwndSource.FromHwnd(handle)?.AddHook(WndProc);
         HwndSource.FromHwnd(handle)?.AddHook(DeviceChangeHook);
+        InitializeMouse(handle);
         ApplyWindowFrame();
     }
 
@@ -255,9 +257,9 @@ public partial class MainWindow : Window, IQuickViewEditorHost
 
     private void OnDriveDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender is ListBoxItem { DataContext: DriveItemViewModel drive } && e.ChangedButton == MouseButton.Left)
+        if (sender is ListBoxItem { DataContext: DriveItemViewModel drive } && IsDoubleClick(e))
         {
-            OpenDrive(drive);
+            AfterClick("unità", () => OpenDrive(drive));
             e.Handled = true;
         }
     }
@@ -386,6 +388,7 @@ public partial class MainWindow : Window, IQuickViewEditorHost
 
     private void OnTabPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        LogTabChange(e);
         if (e.PropertyName == nameof(TabViewModel.IsSearchResults))
         {
             UpdateLocationColumn();
@@ -612,6 +615,11 @@ public partial class MainWindow : Window, IQuickViewEditorHost
         {
             SearchBox.Focus();
             SearchBox.SelectAll();
+            e.Handled = true;
+        }
+        else if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && key == Key.F12)
+        {
+            SaveInputLog();
             e.Handled = true;
         }
     }
@@ -844,14 +852,19 @@ public partial class MainWindow : Window, IQuickViewEditorHost
     private void OnFileSelectionChanged(object sender, SelectionChangedEventArgs e) =>
         _vm.SelectedTab?.SetSelection(FileList.SelectedItems.OfType<FileItemViewModel>());
 
-    private void OnFileDoubleClick(object sender, MouseButtonEventArgs e)
+    /// <summary>
+    /// Voce da aprire con un doppio clic: quella del primo clic, se è ancora nella lista (tra i due clic la cartella
+    /// può essere stata riletta, per esempio da un aggiornamento automatico); altrimenti quella sotto il puntatore.
+    /// </summary>
+    private FileItemViewModel? DoubleClickTarget(MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left
-            && FindAncestor<ListViewItem>(e.OriginalSource as DependencyObject)?.DataContext is FileItemViewModel item)
+        var under = FindAncestor<ListViewItem>(e.OriginalSource as DependencyObject)?.DataContext as FileItemViewModel;
+        if (_firstClickPath is { } first && _vm.SelectedTab?.Items is { } items)
         {
-            _vm.SelectedTab?.OpenCommand.Execute(item);
-            e.Handled = true;
+            return items.FirstOrDefault(i => string.Equals(i.FullPath, first, StringComparison.OrdinalIgnoreCase)) ?? under;
         }
+
+        return under;
     }
 
     private void OnFileListRightClick(object sender, MouseButtonEventArgs e)
@@ -893,6 +906,24 @@ public partial class MainWindow : Window, IQuickViewEditorHost
         _dragStart = e.GetPosition(FileList);
         _pendingSelect = null;
         var container = FindAncestor<ListViewItem>(e.OriginalSource as DependencyObject);
+
+        if (IsDoubleClick(e))
+        {
+            _dragCandidate = false;
+            var source = e.OriginalSource as DependencyObject;
+            if (FindAncestor<ScrollBar>(source) is null && FindAncestor<GridViewColumnHeader>(source) is null
+                && DoubleClickTarget(e) is { } target)
+            {
+                _firstClickPath = null;
+                var tab = _vm.SelectedTab;
+                AfterClick(target.IsDirectory ? "cartella" : "file", () => tab?.OpenCommand.Execute(target));
+                e.Handled = true;
+            }
+
+            return;
+        }
+
+        _firstClickPath = (container?.DataContext as FileItemViewModel)?.FullPath;
         _dragCandidate = container is not null;
 
         // Clic su un elemento già selezionato in una selezione multipla: la selezione resta,
@@ -936,6 +967,7 @@ public partial class MainWindow : Window, IQuickViewEditorHost
         }
 
         var data = new DataObject(DataFormats.FileDrop, paths);
+        _inputLog.Add("trascinamento dalla lista");
         DragDrop.DoDragDrop(FileList, data, DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
     }
 
@@ -1023,19 +1055,21 @@ public partial class MainWindow : Window, IQuickViewEditorHost
     private static BookmarkItemViewModel? BookmarkAt(object? source) =>
         FindAncestor<TreeViewItem>(source as DependencyObject)?.DataContext as BookmarkItemViewModel;
 
-    private void OnBookmarkDoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        // Sulle cartelle virtuali il doppio clic le apre e le chiude (comportamento normale dell'albero).
-        if (e.ChangedButton == MouseButton.Left && BookmarkAt(e.OriginalSource) is { IsFolder: false } bookmark)
-        {
-            _vm.OpenBookmarkCommand.Execute(bookmark);
-            e.Handled = true;
-        }
-    }
-
     private void OnBookmarkMouseDown(object sender, MouseButtonEventArgs e)
     {
         var bookmark = BookmarkAt(e.OriginalSource);
+        var onExpander = FindAncestor<ToggleButton>(e.OriginalSource as DependencyObject) is not null;
+
+        // Doppio clic: apre il segnalibro. Sulle cartelle virtuali il doppio clic
+        // resta all'albero, che le apre e le chiude.
+        if (IsDoubleClick(e) && !onExpander && bookmark is { IsFolder: false })
+        {
+            _dragBookmark = null;
+            AfterClick("segnalibro", () => _vm.OpenBookmarkCommand.Execute(bookmark));
+            e.Handled = true;
+            return;
+        }
+
         if (e.ChangedButton == MouseButton.Middle && bookmark is not null)
         {
             // Clic centrale: nuova scheda; su una cartella virtuale, tutti i suoi segnalibri in schede.
@@ -1044,7 +1078,7 @@ public partial class MainWindow : Window, IQuickViewEditorHost
         }
         else if (e.ChangedButton == MouseButton.Left)
         {
-            _dragBookmark = FindAncestor<ToggleButton>(e.OriginalSource as DependencyObject) is null ? bookmark : null;
+            _dragBookmark = onExpander ? null : bookmark;
             _bookmarkDragStart = e.GetPosition(BookmarkTree);
         }
     }
@@ -1076,6 +1110,7 @@ public partial class MainWindow : Window, IQuickViewEditorHost
             data.SetFileDropList(new System.Collections.Specialized.StringCollection { path });
         }
 
+        _inputLog.Add("trascinamento dai segnalibri");
         try
         {
             DragDrop.DoDragDrop(BookmarkTree, data, DragDropEffects.Copy | DragDropEffects.Link);
@@ -1242,11 +1277,13 @@ public partial class MainWindow : Window, IQuickViewEditorHost
         DragDrop.DoDragDrop(FolderTree, new DataObject(DataFormats.FileDrop, new[] { path }),
             DragDropEffects.Copy | DragDropEffects.Move | DragDropEffects.Link);
     }
+
     private void OnSessionDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (FindAncestor<ListBoxItem>(e.OriginalSource as DependencyObject)?.DataContext is Session session)
+        if (IsDoubleClick(e) && FindAncestor<ListBoxItem>(e.OriginalSource as DependencyObject)?.DataContext is Session session)
         {
-            _vm.LoadSessionCommand.Execute(session);
+            AfterClick("sessione", () => _vm.LoadSessionCommand.Execute(session));
+            e.Handled = true;
         }
     }
 
@@ -1283,7 +1320,7 @@ public partial class MainWindow : Window, IQuickViewEditorHost
     private void OnTreeSelectionChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
         // Selezione fatta dal codice per mostrare la cartella aperta: nessuna navigazione.
-        if (_vm.IsSyncingTree)
+        if (_vm.IsTreeSelectionFromSync(e.NewValue as FolderNodeViewModel))
         {
             return;
         }

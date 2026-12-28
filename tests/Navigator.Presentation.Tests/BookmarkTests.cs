@@ -251,7 +251,11 @@ internal sealed class RecordingShell : IShellService
 {
     public List<string> Opened { get; } = [];
 
+    public List<string> Terminals { get; } = [];
+
     public void Open(string path) => Opened.Add(path);
+
+    public void OpenTerminal(string folder) => Terminals.Add(folder);
 
     public void ShowProperties(string path)
     {

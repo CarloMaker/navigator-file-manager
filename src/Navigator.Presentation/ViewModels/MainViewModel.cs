@@ -441,6 +441,26 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>true mentre l'albero viene aperto dal codice: la vista non deve navigare.</summary>
     public bool IsSyncingTree { get; private set; }
 
+    /// <summary>Nodo selezionato dal codice di cui la vista non ha ancora segnalato la selezione.</summary>
+    private FolderNodeViewModel? _syncedNode;
+
+    /// <summary>
+    /// true se la selezione segnalata dalla vista viene dalla sincronizzazione e non da un clic. Quando il ramo
+    /// viene aperto in quel momento, WPF crea la riga e segnala la selezione solo più tardi, a sincronizzazione finita:
+    /// se il nodo è la cartella superiore (quella aperta è nascosta o non è nell'albero) sembrava un clic e la lista
+    /// tornava subito indietro.
+    /// </summary>
+    public bool IsTreeSelectionFromSync(FolderNodeViewModel? selected)
+    {
+        var fromSync = selected is not null && ReferenceEquals(selected, _syncedNode);
+        if (fromSync)
+        {
+            _syncedNode = null;
+        }
+
+        return IsSyncingTree || fromSync;
+    }
+
     /// <summary>
     /// Apre l'albero delle cartelle fino alla cartella della scheda attiva e la seleziona.
     /// Con la sincronizzazione disattivata l'albero resta dov'è, ma perde la selezione se la cartella
@@ -449,6 +469,7 @@ public sealed partial class MainViewModel : ObservableObject
     public void SyncTree()
     {
         var path = SelectedTab?.CurrentPath;
+        _syncedNode = null;
         if (!SyncFolderTree)
         {
             ClearStaleTreeSelection(path);
@@ -494,7 +515,7 @@ public sealed partial class MainViewModel : ObservableObject
             foreach (var segment in segments.Skip(1))
             {
                 node.IsExpanded = true;
-                var child = node.Children.FirstOrDefault(c => PathHelper.AreSame(c.FullPath, segment.FullPath));
+                var child = node.FindChild(segment.FullPath);
                 if (child is null)
                 {
                     break;
@@ -520,7 +541,11 @@ public sealed partial class MainViewModel : ObservableObject
             previous.IsSelected = false;
         }
 
-        node.IsSelected = true;
+        if (!node.IsSelected)
+        {
+            _syncedNode = node;
+            node.IsSelected = true;
+        }
     }
 
     /// <summary>Cartella selezionata nell'albero (cerca solo tra i nodi già caricati).</summary>
@@ -1253,6 +1278,27 @@ public sealed partial class MainViewModel : ObservableObject
         if (!string.IsNullOrWhiteSpace(name))
         {
             RunOperation(() => _operations.CreateFolder(folder, name.Trim()));
+        }
+    }
+
+    /// <summary>Terminale nella cartella della scheda attiva; da "Questo PC" si apre nella cartella dell'utente.</summary>
+    [RelayCommand]
+    private void OpenTerminal()
+    {
+        var folder = CurrentFolder is { Length: > 0 } current ? current : _knownFolders.Home;
+        if (!_fileSystem.DirectoryExists(folder))
+        {
+            _dialogs.ShowError(Strings.Format(Strings.PathNotFound, folder));
+            return;
+        }
+
+        try
+        {
+            _shell.OpenTerminal(folder);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            _dialogs.ShowError(ex.Message);
         }
     }
 

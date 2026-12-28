@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.5 — 2026-12-28
+
+- A "Terminal" button in the toolbar opens a terminal in the current folder: Windows Terminal, or PowerShell if it
+  isn't installed. From "This PC" it opens in your user folder.
+- Mouse side buttons: button 4 goes back and button 5 goes forward, anywhere in the window. The "Back" and "Forward"
+  keys of multimedia keyboards work too.
+- Double-click is now detected by Navigator from the Windows mouse messages instead of relying on WPF's click
+  counter, in the file list, bookmarks, sessions and "This PC". It tolerates a slightly larger movement between the
+  two clicks, and files and folders open right after the click has been processed, not in the middle of it.
+- The whole row is clickable in the file list and in the Sessions and Drop Stack lists (there was a 2 px gap between
+  rows). If the folder refreshes between the two clicks, the item you clicked first is the one that opens.
+- Opening a hidden folder, or one created after its branch of the tree was loaded, no longer jumps back to the
+  parent folder; new folders are added to the tree.
+- Changing folder no longer waits for a running Git status check to be stopped.
+- Ctrl+Shift+F12 saves and opens a log of the latest clicks (no file names) to help diagnose mouse problems.
+
 ## 0.1.4 — 2026-11-29
 
 - A sync button next to the drives in the Folders panel turns on and off the link between the list and the tree:

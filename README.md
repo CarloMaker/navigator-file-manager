@@ -48,6 +48,7 @@ Settings, bookmarks and sessions are then stored in `Data\` instead of `%AppData
 - **Filters**: text, wildcards and per-extension check boxes.
 - **Quick View**: preview images, text, audio and video; edit text files in place (Ctrl+S to save).
 - **Git status badges** on icons (needs Git for Windows) and **folder sizes** calculated in the background.
+- **Terminal** button that opens Windows Terminal (or PowerShell) in the current folder.
 - **Search** in the current folder and its subfolders.
 - **Drop Stack**: collect files from several folders, then copy or move them all at once.
 - **Text editor** with syntax highlighting (F4).
@@ -60,6 +61,7 @@ Settings, bookmarks and sessions are then stored in `Data\` instead of `%AppData
 | Ctrl+T / Ctrl+W | New tab / close tab |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
 | Alt+← / Alt+→ / Alt+↑ / Backspace | Back / Forward / Up |
+| Mouse side buttons (4 / 5) | Back / Forward |
 | Ctrl+L, Alt+D | Edit the address |
 | Ctrl+F, F3 | Search |
 | F5 | Refresh |

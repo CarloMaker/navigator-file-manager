@@ -1,9 +1,11 @@
 using System.IO;
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
 using Navigator.Core.Services;
+using Navigator.Core.Utilities;
 using static Navigator.Shell.Interop.NativeMethods;
 using Navigator.Core.Localization;
 
@@ -20,6 +22,33 @@ public sealed class ShellService : IShellService
             UseShellExecute = true,
             WorkingDirectory = Path.GetDirectoryName(path) ?? string.Empty,
         });
+    }
+
+    public void OpenTerminal(string folder)
+    {
+        var candidates = TerminalCommand.GetCandidates(folder);
+        for (var i = 0; ; i++)
+        {
+            var info = new ProcessStartInfo(candidates[i].FileName)
+            {
+                UseShellExecute = true,
+                WorkingDirectory = folder,
+            };
+            foreach (var argument in candidates[i].Arguments)
+            {
+                info.ArgumentList.Add(argument);
+            }
+
+            try
+            {
+                Process.Start(info)?.Dispose();
+                return;
+            }
+            catch (Win32Exception) when (i < candidates.Count - 1)
+            {
+                // Non installato (o alias disattivato nelle impostazioni di Windows): si prova il successivo.
+            }
+        }
     }
 
     public void ShowProperties(string path)

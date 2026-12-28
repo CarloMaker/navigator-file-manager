@@ -17,6 +17,8 @@ public sealed class GitStatusService : IGitStatusService
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
+    private static readonly TimeSpan OutputTimeout = TimeSpan.FromSeconds(5);
+
     private readonly Lazy<string?> _git;
 
     public GitStatusService()
@@ -145,7 +147,9 @@ public sealed class GitStatusService : IGitStatusService
         }
 
         using (process)
-        using (cancellationToken.Register(() => TryKill(process)))
+        // L'annullamento arriva dal thread dell'interfaccia (cambio di cartella) e chiudere git con i suoi processi figli
+        // è lento: si fa in background, altrimenti la finestra si ferma proprio mentre si apre una cartella.
+        using (cancellationToken.Register(() => ThreadPool.QueueUserWorkItem(_ => TryKill(process))))
         {
             var stdout = process.StandardOutput.ReadToEndAsync();
             var stderr = process.StandardError.ReadToEndAsync();
@@ -155,11 +159,15 @@ public sealed class GitStatusService : IGitStatusService
                 return null;
             }
 
-            process.WaitForExit();
             cancellationToken.ThrowIfCancellationRequested();
-            _ = stderr.GetAwaiter().GetResult();
-            var output = stdout.GetAwaiter().GetResult();
-            return process.ExitCode == 0 ? output : null;
+
+            // Un processo figlio rimasto in esecuzione può tenere aperto l'output anche dopo la fine di git.
+            if (!Task.WaitAll([stdout, stderr], OutputTimeout))
+            {
+                return null;
+            }
+
+            return process.ExitCode == 0 ? stdout.Result : null;
         }
     }
 

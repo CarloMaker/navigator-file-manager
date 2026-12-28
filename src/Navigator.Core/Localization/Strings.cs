@@ -613,6 +613,12 @@ public static class Strings
     /// <summary>Sincronizzazione attiva: l'albero segue la cartella aperta nella lista. Clic per disattivarla</summary>
     public static string SyncTreeOnTip => Get(nameof(SyncTreeOnTip));
 
+    /// <summary>Terminale</summary>
+    public static string Terminal => Get(nameof(Terminal));
+
+    /// <summary>Apri un terminale nella cartella corrente</summary>
+    public static string TerminalTip => Get(nameof(TerminalTip));
+
     /// <summary>Questo PC</summary>
     public static string ThisPC => Get(nameof(ThisPC));
 

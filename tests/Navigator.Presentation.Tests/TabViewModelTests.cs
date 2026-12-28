@@ -151,6 +151,12 @@ internal sealed class FakeFileSystem : IFileSystemService
 
     private void Add(string folder, params FileEntry[] entries) => _folders[folder] = [.. entries];
 
+    public void AddFolder(string parent, string path)
+    {
+        _folders[parent].Add(Dir(path));
+        _folders[path] = [];
+    }
+
     private static FileEntry File(string path, long size) =>
         new(path, path[(path.LastIndexOf('\\') + 1)..], false, size, new DateTime(2026, 1, 1), FileAttributes.Normal);
 
@@ -187,6 +193,10 @@ internal sealed class FakeFileSystem : IFileSystemService
 internal sealed class FakeShell : IShellService
 {
     public void Open(string path)
+    {
+    }
+
+    public void OpenTerminal(string folder)
     {
     }
 

@@ -709,7 +709,8 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         var folder = CurrentPath;
         var items = _all.ToDictionary(i => i.Name, StringComparer.OrdinalIgnoreCase);
 
-        _ = Task.Run(() =>
+        // Thread dedicato: git può far attendere a lungo e non deve occupare quelli che servono a leggere le cartelle.
+        _ = Task.Factory.StartNew(() =>
         {
             IReadOnlyDictionary<string, GitItemStatus> statuses;
             try
@@ -745,7 +746,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
                     }
                 }
             });
-        }, token);
+        }, token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
     private void StartFolderSizes()

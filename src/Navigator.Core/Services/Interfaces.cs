@@ -43,6 +43,9 @@ public interface IShellService
 {
     void Open(string path);
 
+    /// <summary>Apre un terminale nella cartella: Terminale Windows, o PowerShell se non è installato.</summary>
+    void OpenTerminal(string folder);
+
     void ShowProperties(string path);
 
     /// <summary>Mostra il menu contestuale nativo di Esplora file. Le coordinate sono in pixel di schermo.</summary>

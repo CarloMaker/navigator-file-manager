@@ -194,6 +194,34 @@ public sealed partial class FolderNodeViewModel : ObservableObject
             Children.Add(new FolderNodeViewModel(dir.Name, dir.FullPath, _fileSystem, _showHidden));
         }
     }
+
+    /// <summary>
+    /// Sottocartella con questo percorso. Se manca, si rilegge la cartella e si aggiungono quelle create
+    /// dopo che il ramo era stato aperto; null se non c'è (per esempio perché è nascosta).
+    /// </summary>
+    public FolderNodeViewModel? FindChild(string path)
+    {
+        var child = Children.FirstOrDefault(c => PathHelper.AreSame(c.FullPath, path));
+        if (child is not null || !_loaded || _fileSystem is null || _showHidden is null)
+        {
+            return child;
+        }
+
+        var index = 0;
+        foreach (var dir in _fileSystem.GetSubdirectories(FullPath, _showHidden()))
+        {
+            var existing = Children.FirstOrDefault(c => PathHelper.AreSame(c.FullPath, dir.FullPath));
+            if (existing is null)
+            {
+                existing = new FolderNodeViewModel(dir.Name, dir.FullPath, _fileSystem, _showHidden);
+                Children.Insert(Math.Min(index, Children.Count), existing);
+            }
+
+            index = Children.IndexOf(existing) + 1;
+        }
+
+        return Children.FirstOrDefault(c => PathHelper.AreSame(c.FullPath, path));
+    }
 }
 
 /// <summary>Un elemento del Drop Stack.</summary>
